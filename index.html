@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gigantes de Hielo - Exploración Glaciar Interactiva</title>
+    <meta name="description" content="Una experiencia interactiva y visual para explorar y aprender sobre los glaciares en la Feria de Ciencias.">
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Particle Canvas Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Hero Header -->
+    <header class="hero">
+        <div class="hero-bg">
+            <img src="assets/glaciar_hero.png" alt="Glaciar Patagónico majestuoso" id="hero-img">
+        </div>
+        <div class="hero-content">
+            <span class="hero-tag">Feria de Ciencias 2026</span>
+            <h1>GIGANTES DE HIELO</h1>
+            <p>Los glaciares son masas de hielo en movimiento que almacenan el 69% del agua dulce del planeta. Explorá su anatomía, simulá su comportamiento y descubrí por qué su retroceso es una de las señales más claras del cambio climático.</p>
+            <a href="#diagrama" class="btn-primary" id="explore-btn">
+                <span>Comenzar Exploración</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+            </a>
+        </div>
+        <div class="scroll-indicator" id="scroll-indicator">
+            <span></span>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main>
+
+        <!-- Section: Diagrama Interactivo -->
+        <section id="diagrama" class="reveal">
+            <div class="section-header">
+                <h2>Anatomía de un Glaciar</h2>
+                <p>Haz clic en las diferentes partes del diagrama para explorar la estructura interna y las zonas clave de un río de hielo.</p>
+            </div>
+            
+            <div class="diagram-section">
+                <!-- SVG Interactive diagram -->
+                <div class="diagram-container glass-panel">
+                    <svg viewBox="0 0 800 450" class="glacier-svg" id="glacier-interactive-svg">
+                        <!-- Definitions for Gradients -->
+                        <defs>
+                            <linearGradient id="bedrock-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#1e293b" />
+                                <stop offset="100%" stop-color="#0f172a" />
+                            </linearGradient>
+                            <linearGradient id="ice-accumulation-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e0f2fe" />
+                                <stop offset="100%" stop-color="#bae6fd" />
+                            </linearGradient>
+                            <linearGradient id="ice-ablation-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#bae6fd" />
+                                <stop offset="100%" stop-color="#38bdf8" />
+                            </linearGradient>
+                            <linearGradient id="water-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#0284c7" stop-opacity="0.8" />
+                                <stop offset="100%" stop-color="#075985" stop-opacity="0.9" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Background sky hint -->
+                        <rect width="800" height="450" fill="none" />
+
+                        <!-- Bedrock (Lecho Rocoso) -->
+                        <path d="M 0,200 L 0,450 L 800,450 L 800,380 L 600,320 L 400,280 L 200,250 Z" 
+                              fill="url(#bedrock-grad)" stroke="#334155" stroke-width="2" />
+
+                        <!-- Interactive Rock Bed (highlightable) -->
+                        <path id="part-bedrock" class="interactive-part" data-part="bedrock"
+                              d="M 0,200 L 0,450 L 800,450 L 800,380 L 600,320 L 400,280 L 200,250 Z" 
+                              fill="#475569" stroke="#64748b" />
+
+                        <!-- Glacier Ice - Accumulation Zone -->
+                        <path id="part-accumulation" class="interactive-part" data-part="accumulation"
+                              d="M 0,80 Q 150,110 320,150 L 320,256 Q 180,240 0,200 Z" 
+                              fill="url(#ice-accumulation-grad)" stroke="#7dd3fc" />
+
+                        <!-- Glacier Ice - Ablation Zone -->
+                        <path id="part-ablation" class="interactive-part" data-part="ablation"
+                              d="M 320,150 Q 480,190 600,240 L 600,320 Q 450,290 320,256 Z" 
+                              fill="url(#ice-ablation-grad)" stroke="#0ea5e9" />
+
+                        <!-- Glacier Ice - Front/Terminus (Frente) -->
+                        <path id="part-terminus" class="interactive-part" data-part="terminus"
+                              d="M 600,240 Q 640,260 650,300 L 650,330 L 600,320 Z" 
+                              fill="#0284c7" stroke="#00f5ff" />
+
+                        <!-- Crevasses (Grietas) -->
+                        <g id="part-crevasses" class="interactive-part" data-part="crevasses" fill="none" stroke="#00f5ff" stroke-width="3">
+                            <!-- Crevasse lines -->
+                            <path d="M 120,95 L 130,120 M 125,96 L 140,115" />
+                            <path d="M 240,120 L 255,145 M 250,122 L 265,140" />
+                            <path d="M 450,175 L 460,205 M 455,176 L 470,200" />
+                            <path d="M 540,205 L 550,235" />
+                            <!-- Subtle filled shapes to make them clickable -->
+                            <path d="M 115,90 L 145,125 L 120,125 Z" fill="#00f5ff" fill-opacity="0.1" stroke="none" />
+                            <path d="M 235,115 L 270,148 L 245,148 Z" fill="#00f5ff" fill-opacity="0.1" stroke="none" />
+                            <path d="M 445,170 L 475,210 L 450,210 Z" fill="#00f5ff" fill-opacity="0.1" stroke="none" />
+                        </g>
+
+                        <!-- Water body (Lago/Océano) -->
+                        <path id="part-water" class="interactive-part" data-part="water"
+                              d="M 580,315 L 800,380 L 800,450 L 580,450 Z" 
+                              fill="url(#water-grad)" stroke="#38bdf8" />
+
+                        <!-- Labels Overlay (Non-interactive pointers) -->
+                        <g font-family="Outfit" font-size="12" fill="#94a3b8" pointer-events="none">
+                            <text x="30" y="50" fill="#bae6fd">Zona de Acumulación (Nieve)</text>
+                            <path d="M 100,55 L 120,90" stroke="#bae6fd" stroke-width="1" stroke-dasharray="2" />
+
+                            <text x="420" y="110" fill="#38bdf8">Zona de Ablación (Fusión)</text>
+                            <path d="M 480,115 L 460,160" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2" />
+
+                            <text x="670" y="270" fill="#00f5ff">Frente / Término</text>
+                            <path d="M 670,270 L 630,280" stroke="#00f5ff" stroke-width="1" stroke-dasharray="2" />
+
+                            <text x="250" y="380" fill="#64748b">Lecho Rocoso (Bedrock)</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Info Display Panel (Dynamic placeholder) -->
+                <div class="info-display-panel glass-panel" id="info-panel">
+                    <!-- Default state -->
+                    <div class="info-placeholder-state" id="info-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                        <h3>Selecciona una zona</h3>
+                        <p>Haz clic en cualquier área del glaciar a la izquierda para desplegar su información estructural.</p>
+                    </div>
+
+                    <!-- Template for dynamic content (hidden by default) -->
+                    <div class="info-content-state" id="info-content">
+                        <div class="info-header">
+                            <span class="info-tag" id="info-tag-text">Zona</span>
+                            <h3 class="info-title" id="info-title-text">Nombre de la Zona</h3>
+                        </div>
+                        <div class="info-body">
+                            <p id="info-body-text"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Simulador de Glaciar -->
+        <section id="simulador" class="reveal">
+            <div class="section-header">
+                <h2>Simulador de Balance de Masa</h2>
+                <p>El balance de masa de un glaciar es la diferencia entre lo que gana (nieve acumulada) y lo que pierde (derretimiento y evaporación). Cuando es positivo, el glaciar avanza; cuando es negativo, retrocede. La minería cercana deposita polvo y hollín que oscurece el hielo, reduciendo su capacidad de reflejar la luz solar (albedo) y acelerando dramáticamente el derretimiento.</p>
+            </div>
+
+            <div class="simulator-layout">
+                <!-- Controls Panel -->
+                <div class="controls-panel glass-panel">
+                    <h3>Controles Climáticos</h3>
+                    
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Temperatura Global</span>
+                            <span class="control-value" id="temp-val">0°C</span>
+                        </div>
+                        <input type="range" id="temp-slider" min="-10" max="10" value="0" step="1">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Precipitación (Nieve)</span>
+                            <span class="control-value" id="snow-val">Media</span>
+                        </div>
+                        <input type="range" id="snow-slider" min="1" max="5" value="3" step="1">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Actividad Minera Cercana</span>
+                            <span class="control-value" id="mining-val">Ninguna</span>
+                        </div>
+                        <input type="range" id="mining-slider" min="0" max="2" value="0" step="1">
+                    </div>
+
+                    <!-- Metrics / Output States -->
+                    <div class="sim-metrics">
+                        <div class="metric-card">
+                            <div class="metric-title">Balance de Masa</div>
+                            <div class="metric-val" id="mass-balance-val">Equilibrio</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-title">Comportamiento</div>
+                            <div class="metric-val" id="behavior-val">Estable</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Visualization -->
+                <div class="visualization-panel glass-panel">
+                    <span class="canvas-overlay-label">Visualización Dinámica (Lienzo 2D)</span>
+                    <div class="canvas-container">
+                        <canvas id="glacier-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Comparación Deslizable -->
+        <section id="comparacion" class="reveal">
+            <div class="section-header">
+                <h2>Ruptura del Glaciar Perito Moreno</h2>
+                <p>Usa el deslizador interactivo para presenciar el fenómeno más famoso del glaciar: la formación del puente de hielo versus su colosal colapso.</p>
+            </div>
+
+            <!-- Before/After slider container -->
+            <div class="compare-container">
+                <!-- Before image layer (bottom) -->
+                <div class="compare-img compare-before"></div>
+                <!-- Label for before -->
+                <span class="compare-label label-before">Puente de Hielo Intacto</span>
+
+                <!-- After image layer (clipped, top) -->
+                <div class="compare-img compare-after" id="compare-after-layer"></div>
+                <!-- Label for after -->
+                <span class="compare-label label-after">Ruptura y Colapso</span>
+
+                <!-- Sliding vertical bar -->
+                <div class="compare-slider-bar" id="compare-slider-bar">
+                    <div class="compare-slider-handle"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Tipos de Glaciares -->
+        <section id="tipos" class="reveal">
+            <div class="section-header">
+                <h2>Tipos de Glaciares</h2>
+                <p>Clasificación principal según su morfología y relación con el relieve geográfico.</p>
+            </div>
+
+            <div class="types-grid">
+                <!-- Card 1: Glaciar de Valle -->
+                <div class="type-card glass-panel">
+                    <div class="type-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 20h18L12 4z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="type-title">Glaciares de Valle (Alpinos)</h3>
+                    <p class="type-desc">Ríos de hielo que descienden por valles montañosos, tallando la roca y formando las características valles en forma de "U". Son los glaciares más comunes fuera de los polos.</p>
+                    <ul class="type-facts">
+                        <li>⚡ Velocidad: 0,5 a 3 metros por día</li>
+                        <li>📍 Ejemplo: Glaciar Perito Moreno (Patagonia)</li>
+                        <li>📏 El Perito Moreno tiene 250 km² de superficie</li>
+                        <li>🧊 Su frente mide 70 m de altura sobre el lago</li>
+                    </ul>
+                </div>
+
+                <!-- Card 2: Indlandsis -->
+                <div class="type-card glass-panel">
+                    <div class="type-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a10 10 0 0 0-10 10c0 5.523 4.477 10 10 10s10-4.477 10-10A10 10 0 0 0 12 2z"></path>
+                            <path d="M12 6v12M6 12h12"></path>
+                        </svg>
+                    </div>
+                    <h3 class="type-title">Casquetes Polares (Indlandsis)</h3>
+                    <p class="type-desc">Enormes mantos de hielo que cubren continentes enteros, sepultando montañas y valles bajo kilómetros de hielo. Regulan el clima global al reflejar la radiación solar.</p>
+                    <ul class="type-facts">
+                        <li>🌍 La Antártida tiene 26,5 millones de km³ de hielo</li>
+                        <li>📏 Espesor máximo: hasta 4.776 m en la Antártida</li>
+                        <li>🌊 Si se derritieran, el nivel del mar subiría 65 m</li>
+                        <li>🕰️ El hielo más antiguo tiene más de 800.000 años</li>
+                    </ul>
+                </div>
+
+                <!-- Card 3: Glaciar de Piamonte -->
+                <div class="type-card glass-panel">
+                    <div class="type-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 18a5 5 0 0 0-10 0"></path>
+                            <line x1="12" y1="2" x2="12" y2="13"></line>
+                            <line x1="2" y1="22" x2="22" y2="22"></line>
+                        </svg>
+                    </div>
+                    <h3 class="type-title">Glaciares de Piamonte</h3>
+                    <p class="type-desc">Cuando un glaciar de valle llega a una llanura, se expande sin restricciones formando un gran lóbulo de hielo plano en forma de abanico. Son raros y espectaculares.</p>
+                    <ul class="type-facts">
+                        <li>📍 Ejemplo: Glaciar Malaspina (Alaska, EE.UU.)</li>
+                        <li>📐 Malaspina cubre más de 5.000 km²</li>
+                        <li>🔬 Forman patrones de flujo concéntricos visibles</li>
+                        <li>🏔️ Provienen de múltiples glaciares de valle unidos</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <span>❄</span> GLACIOLOGY <span>STUDIO</span>
+            </div>
+            <div class="footer-meta">
+                <p>Feria de Ciencias — Glaciares y Cambio Climático · Junio 2026</p>
+                <p style="margin-top: 0.5rem; font-size: 0.8rem; opacity: 0.6;">Los glaciares cubren el 10% de la superficie terrestre y contienen el 69% del agua dulce del planeta. En los últimos 50 años han perdido más del 40% de su masa debido al cambio climático.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS script -->
+    <script src="app.js"></script>
+</body>
+</html>
